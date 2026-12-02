@@ -12,6 +12,8 @@ import datasetRoutes from
 import queryRoutes from
   "../modules/queries/queries.routes.js";
 
+  import indexRoutes from "../modules/indexes/indexes.routes.js";
+
 const router = Router();
 
 router.get("/health", async (_req, res) => {
@@ -55,5 +57,7 @@ router.get("/health", async (_req, res) => {
 router.use("/datasets", datasetRoutes);
 
 router.use("/queries", queryRoutes);
+
+router.use("/indexes", indexRoutes);
 
 export default router;
