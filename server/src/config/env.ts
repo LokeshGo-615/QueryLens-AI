@@ -24,6 +24,12 @@ const envSchema = z.object({
   LAB_DB_NAME: z.string().min(1),
   LAB_DB_USER: z.string().min(1),
   LAB_DB_PASSWORD: z.string().min(1),
+
+  BENCHMARK_DB_NAME: z.string().min(1),
+
+BENCHMARK_DB_USER: z.string().min(1),
+
+BENCHMARK_DB_PASSWORD: z.string().min(1),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

@@ -4,6 +4,7 @@ import { Router } from "express";
 import {
   appPool,
   labPool,
+  benchmarkPool,
 } from "../config/database.js";
 
 import datasetRoutes from
@@ -12,26 +13,42 @@ import datasetRoutes from
 import queryRoutes from
   "../modules/queries/queries.routes.js";
 
+  import benchmarkRoutes from
+  "../modules/benchmarks/benchmarks.routes.js";
+
   import indexRoutes from "../modules/indexes/indexes.routes.js";
 
 const router = Router();
 
+
 router.get("/health", async (_req, res) => {
-  const [appStatus, labStatus] =
-    await Promise.allSettled([
-      appPool.query("SELECT 1"),
-      labPool.query("SELECT 1"),
-    ]);
+
+  const results = await Promise.allSettled([
+
+    appPool.query("SELECT 1"),
+
+    labPool.query("SELECT 1"),
+
+    benchmarkPool.query("SELECT 1"),
+
+  ]);
 
   const appConnected =
-    appStatus.status === "fulfilled";
+    results[0].status === "fulfilled";
 
   const labConnected =
-    labStatus.status === "fulfilled";
+    results[1].status === "fulfilled";
 
-  const healthy = appConnected && labConnected;
+  const benchmarkConnected =
+    results[2].status === "fulfilled";
+
+  const healthy =
+    appConnected &&
+    labConnected &&
+    benchmarkConnected;
 
   res.status(healthy ? 200 : 503).json({
+
     success: healthy,
 
     message: healthy
@@ -43,6 +60,7 @@ router.get("/health", async (_req, res) => {
     timestamp: new Date().toISOString(),
 
     databases: {
+
       application: appConnected
         ? "connected"
         : "disconnected",
@@ -50,14 +68,24 @@ router.get("/health", async (_req, res) => {
       lab: labConnected
         ? "connected"
         : "disconnected",
+
+      benchmark: benchmarkConnected
+        ? "connected"
+        : "disconnected",
+
     },
+
   });
+
 });
+
 
 router.use("/datasets", datasetRoutes);
 
 router.use("/queries", queryRoutes);
 
 router.use("/indexes", indexRoutes);
+
+router.use("/benchmarks", benchmarkRoutes);
 
 export default router;
