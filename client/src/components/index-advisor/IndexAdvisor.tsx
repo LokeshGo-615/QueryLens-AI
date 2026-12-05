@@ -14,10 +14,24 @@ import {
 import IndexRecommendationCard from
   "./IndexRecommendationCard";
 
+import { useState } from "react";
+
+import BenchmarkPanel from
+  "../benchmarks/BenchmarkPanel";
+
+import type {
+  IndexRecommendation,
+} from "../../types/indexes.types";
+
 interface Props {
   datasetId: string;
   query: string;
 }
+
+const [
+  selectedRecommendation,
+  setSelectedRecommendation,
+] = useState<IndexRecommendation | null>(null);
 
 export default function IndexAdvisor({
   datasetId,
@@ -36,6 +50,8 @@ export default function IndexAdvisor({
     if (!query.trim() || isPending) {
       return;
     }
+
+    setSelectedRecommendation(null);
 
     mutate({
       datasetId,
@@ -199,12 +215,13 @@ export default function IndexAdvisor({
               <div className="ql-index-list">
 
                 {data.recommendations.map(
-                  (recommendation) => (
+                  recommendation => (
 
                     <IndexRecommendationCard
                       key={recommendation.id}
-                      recommendation={
-                        recommendation
+                      recommendation={recommendation}
+                      onBenchmark={
+                        setSelectedRecommendation
                       }
                     />
 
@@ -220,6 +237,26 @@ export default function IndexAdvisor({
         )}
 
       </div>
+
+      {selectedRecommendation && data && !isPending && !isError && (
+
+        <BenchmarkPanel
+
+          key={
+            `${data.analyzedAt}-${selectedRecommendation.id}`
+          }
+
+          datasetId={datasetId}
+
+          query={data.query}
+
+          recommendation={
+            selectedRecommendation
+          }
+
+        />
+
+      )}
 
     </section>
   );

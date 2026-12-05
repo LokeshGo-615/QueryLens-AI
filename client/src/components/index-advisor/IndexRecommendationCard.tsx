@@ -16,10 +16,14 @@ import type {
 
 interface Props {
   recommendation: IndexRecommendation;
+  onBenchmark: (
+    recommendation: IndexRecommendation
+  ) => void;
 }
 
 export default function IndexRecommendationCard({
   recommendation,
+  onBenchmark,
 }: Props) {
 
   const handleCopy = async () => {
@@ -198,6 +202,14 @@ export default function IndexRecommendationCard({
         </div>
 
       )}
+
+      <button
+  className="ql-primary-button ql-run-benchmark-button"
+  onClick={() => onBenchmark(recommendation)}
+>
+  <FlaskConical size={17} />
+  Open Performance Lab
+</button>
 
     </article>
   );
