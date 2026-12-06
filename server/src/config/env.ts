@@ -30,6 +30,18 @@ const envSchema = z.object({
 BENCHMARK_DB_USER: z.string().min(1),
 
 BENCHMARK_DB_PASSWORD: z.string().min(1),
+
+GEMINI_API_KEY: z.string().min(1).optional(),
+
+GEMINI_MODEL: z.string()
+  .min(1)
+  .default("gemini-2.5-flash"),
+
+AI_TIMEOUT_MS: z.coerce.number()
+  .int()
+  .min(5000)
+  .max(120000)
+  .default(60000),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
