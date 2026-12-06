@@ -1,3 +1,4 @@
+import { useState } from "react";
 
 import {
   Database,
@@ -14,8 +15,6 @@ import {
 import IndexRecommendationCard from
   "./IndexRecommendationCard";
 
-import { useState } from "react";
-
 import BenchmarkPanel from
   "../benchmarks/BenchmarkPanel";
 
@@ -28,15 +27,17 @@ interface Props {
   query: string;
 }
 
-const [
-  selectedRecommendation,
-  setSelectedRecommendation,
-] = useState<IndexRecommendation | null>(null);
-
 export default function IndexAdvisor({
   datasetId,
   query,
 }: Props) {
+
+  // FIX: useState must be inside the component
+
+  const [
+    selectedRecommendation,
+    setSelectedRecommendation,
+  ] = useState<IndexRecommendation | null>(null);
 
   const {
     mutate,
@@ -238,23 +239,26 @@ export default function IndexAdvisor({
 
       </div>
 
-      {selectedRecommendation && data && !isPending && !isError && (
+      {selectedRecommendation &&
+        data &&
+        !isPending &&
+        !isError && (
 
-        <BenchmarkPanel
+          <BenchmarkPanel
 
-          key={
-            `${data.analyzedAt}-${selectedRecommendation.id}`
-          }
+            key={
+              `${data.analyzedAt}-${selectedRecommendation.id}`
+            }
 
-          datasetId={datasetId}
+            datasetId={datasetId}
 
-          query={data.query}
+            query={data.query}
 
-          recommendation={
-            selectedRecommendation
-          }
+            recommendation={
+              selectedRecommendation
+            }
 
-        />
+          />
 
       )}
 
