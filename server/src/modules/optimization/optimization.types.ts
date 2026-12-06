@@ -89,9 +89,34 @@ export interface OptimizationResult {
 
   warnings: string[];
 
+  rewriteValidation: RewriteValidationResult;
+
   verificationStatus: VerificationStatus;
+
+  contextSummary: {
+    tables: number;
+    bottlenecks: number;
+    indexRecommendations: number;
+    executionTimeMs: number;
+    planningTimeMs: number;
+    totalCost: number;
+  };
 
   model: string;
 
+  generationTimeMs: number;
+
   generatedAt: string;
+}
+
+
+export interface RewriteValidationResult {
+  status:
+    | "not_required"
+    | "valid"
+    | "invalid";
+
+  normalizedQuery: string | null;
+
+  message: string;
 }

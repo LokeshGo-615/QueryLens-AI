@@ -16,6 +16,9 @@ import queryRoutes from
   import benchmarkRoutes from
   "../modules/benchmarks/benchmarks.routes.js";
 
+  import optimizationRoutes from
+  "../modules/optimization/optimization.routes.js";
+
   import indexRoutes from "../modules/indexes/indexes.routes.js";
 
 const router = Router();
@@ -87,5 +90,10 @@ router.use("/queries", queryRoutes);
 router.use("/indexes", indexRoutes);
 
 router.use("/benchmarks", benchmarkRoutes);
+
+router.use(
+  "/optimization",
+  optimizationRoutes
+);
 
 export default router;
