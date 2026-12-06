@@ -120,3 +120,65 @@ export interface RewriteValidationResult {
 
   message: string;
 }
+
+
+import type {
+  BenchmarkMeasurement,
+  BenchmarkComparison,
+} from "../benchmarks/benchmarks.types.js";
+
+export interface VerifyOptimizationInput {
+  datasetId: string;
+  originalQuery: string;
+  optimizedQuery: string;
+  iterations: number;
+}
+
+export interface EquivalenceResult {
+  status:
+    | "equivalent"
+    | "not_equivalent"
+    | "inconclusive";
+
+  originalRowCount: number | null;
+  optimizedRowCount: number | null;
+
+  columnsMatch: boolean | null;
+  rowsMatch: boolean | null;
+
+  comparisonMethod: "multiset";
+
+  rowLimit: number;
+
+  reason: string;
+
+  verificationTimeMs: number;
+}
+
+export interface RewriteBenchmarkResult {
+  iterations: number;
+  warmupRuns: number;
+
+  original: BenchmarkMeasurement;
+  optimized: BenchmarkMeasurement;
+
+  comparison: BenchmarkComparison;
+}
+
+export interface OptimizationVerificationResult {
+  datasetId: string;
+
+  originalQuery: string;
+  optimizedQuery: string;
+
+  verificationStatus: VerificationStatus;
+
+  equivalence: EquivalenceResult;
+
+  benchmark: RewriteBenchmarkResult | null;
+
+  warnings: string[];
+
+  verifiedAt: string;
+}
+

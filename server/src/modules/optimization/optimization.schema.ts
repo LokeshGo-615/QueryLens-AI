@@ -119,3 +119,33 @@ export const aiOptimizationOutputSchema =
 
 export type AIOptimizationResponse =
   z.infer<typeof aiOptimizationOutputSchema>;
+
+
+
+export const verifyOptimizationSchema = z
+  .object({
+
+    datasetId: z.literal("ecommerce"),
+
+    originalQuery: z
+      .string()
+      .trim()
+      .min(1)
+      .max(10000),
+
+    optimizedQuery: z
+      .string()
+      .trim()
+      .min(1)
+      .max(10000),
+
+    iterations: z
+      .number()
+      .int()
+      .min(3)
+      .max(10)
+      .default(5),
+
+  })
+  .strict();
+

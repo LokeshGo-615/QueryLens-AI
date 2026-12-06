@@ -79,3 +79,4 @@ export interface IndexRecommendationResult {
 
   analyzedAt: string;
 }
+
