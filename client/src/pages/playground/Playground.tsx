@@ -3,6 +3,21 @@ import { useState } from "react";
 import Editor from "@monaco-editor/react";
 import { toast } from "sonner";
 
+import { useEffect } from "react";
+
+import { useLocation } from "react-router-dom";
+
+import {
+    useMutation,
+    useQueryClient,
+} from "@tanstack/react-query";
+
+import { Bookmark } from "lucide-react";
+
+import { historyApi } from "../../api/history.api";
+
+import { useAuthStore } from "../../stores/auth.store";
+
 import {
     Database,
     Activity,
@@ -93,6 +108,61 @@ export default function Playground() {
         isError,
         reset,
     } = useAnalyzeQuery();
+
+    const location = useLocation();
+
+    const queryClient = useQueryClient();
+
+    const userId = useAuthStore(
+        (state) => state.user?.id
+    );
+
+    useEffect(() => {
+        const restoredQuery = location.state?.query;
+
+        if (
+            typeof restoredQuery === "string" &&
+            restoredQuery.trim() &&
+            restoredQuery.length <= 10000
+        ) {
+            setQuery(restoredQuery);
+            setSelectedNode(null);
+            reset();
+        }
+    }, [location.key, location.state, reset]);
+
+    const saveQueryMutation = useMutation({
+        mutationFn: (title: string) =>
+            historyApi.save({
+                datasetId: DATASET_ID,
+                title,
+                query,
+            }),
+
+        onSuccess: () => {
+            void queryClient.invalidateQueries({
+                queryKey: ["saved-queries", userId],
+            });
+
+            toast.success("Query saved successfully");
+        },
+
+        onError: () => {
+            toast.error("Unable to save query");
+        },
+    });
+
+    const handleSaveQuery = () => {
+        if (!query.trim()) return;
+
+        const title = window.prompt(
+            "Enter a title for your query"
+        );
+
+        if (title?.trim()) {
+            saveQueryMutation.mutate(title.trim());
+        }
+    };
 
     // Analyze SQL query
     const handleAnalyze = () => {
@@ -310,6 +380,22 @@ export default function Playground() {
 
                                 Reset
 
+                            </button>
+
+                            <button
+                                type="button"
+                                className="ql-secondary-button"
+                                disabled={
+                                    !query.trim() ||
+                                    saveQueryMutation.isPending
+                                }
+                                onClick={handleSaveQuery}
+                            >
+                                <Bookmark size={16} />
+
+                                {saveQueryMutation.isPending
+                                    ? "Saving..."
+                                    : "Save Query"}
                             </button>
 
                             <button

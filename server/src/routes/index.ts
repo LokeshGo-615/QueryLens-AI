@@ -7,8 +7,13 @@ import {
   benchmarkPool,
 } from "../config/database.js";
 
+import historyRoutes from
+    "../modules/history/history.routes.js";
+
 import datasetRoutes from
   "../modules/datasets/datasets.routes.js";
+
+  import authRoutes from "../modules/auth/auth.routes.js";
 
 import queryRoutes from
   "../modules/queries/queries.routes.js";
@@ -90,6 +95,10 @@ router.use("/queries", queryRoutes);
 router.use("/indexes", indexRoutes);
 
 router.use("/benchmarks", benchmarkRoutes);
+
+router.use("/auth", authRoutes);
+
+router.use("/history", historyRoutes);
 
 router.use(
   "/optimization",

@@ -1681,3 +1681,475 @@ button:focus-visible {
     animation: none;
   }
 }
+
+
+
+
+/* =========================================
+   PHASE 10 — AUTHENTICATION & WORKSPACE
+========================================= */
+
+.ql-auth-page,
+.ql-auth-loading,
+.ql-workspace {
+    color: #fafafa;
+    background: #09090b;
+    min-height: 100vh;
+}
+
+.ql-auth-page,
+.ql-auth-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.ql-auth-loading {
+    flex-direction: column;
+    gap: 16px;
+    color: #a1a1aa;
+}
+
+.ql-auth-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    max-width: 420px;
+    background: #111113;
+    border: 1px solid #27272a;
+    border-radius: 16px;
+    padding: 32px;
+}
+
+.ql-auth-card h1 {
+    margin: 0;
+    font-size: 27px;
+    letter-spacing: -1px;
+}
+
+.ql-auth-card p,
+.ql-auth-card small {
+    margin: 0;
+    color: #a1a1aa;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.ql-auth-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    color: #d4d4d8;
+}
+
+.ql-auth-card input,
+.ql-history-filters input,
+.ql-history-filters select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #18181b;
+    color: #fafafa;
+    border: 1px solid #3f3f46;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    outline: none;
+}
+
+.ql-auth-card input:focus,
+.ql-history-filters input:focus,
+.ql-history-filters select:focus {
+    border-color: #818cf8;
+}
+
+.ql-password-field {
+    display: flex;
+    position: relative;
+}
+
+.ql-password-field input {
+    padding-right: 42px;
+}
+
+.ql-password-field button {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #a1a1aa;
+    cursor: pointer;
+}
+
+.ql-auth-primary,
+.ql-auth-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.ql-auth-primary {
+    background: #6366f1;
+    color: white;
+    border: 1px solid #6366f1;
+}
+
+.ql-auth-primary:hover:not(:disabled) {
+    background: #4f46e5;
+}
+
+.ql-auth-secondary {
+    background: #18181b;
+    color: #d4d4d8;
+    border: 1px solid #3f3f46;
+}
+
+.ql-auth-secondary:hover:not(:disabled) {
+    background: #27272a;
+}
+
+.ql-auth-primary:disabled,
+.ql-auth-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ql-auth-primary:focus-visible,
+.ql-auth-secondary:focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 3px;
+}
+
+.ql-auth-switch {
+    text-align: center;
+}
+
+.ql-auth-switch a {
+    color: #818cf8;
+    text-decoration: none;
+}
+
+.ql-auth-error {
+    color: #fca5a5 !important;
+    background: #ef444412;
+    border: 1px solid #ef444433;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.ql-auth-spinner {
+    animation: ql-auth-spin 1s linear infinite;
+}
+
+@keyframes ql-auth-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Workspace */
+
+.ql-workspace {
+    display: grid;
+    grid-template-columns: 235px minmax(0, 1fr);
+}
+
+.ql-workspace-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 22px 16px;
+    border-right: 1px solid #27272a;
+    background: #111113;
+}
+
+.ql-workspace-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.ql-workspace-brand svg {
+    color: #818cf8;
+}
+
+.ql-workspace-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #71717a;
+}
+
+.ql-workspace-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ql-workspace-sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #a1a1aa;
+    text-decoration: none;
+    font-size: 13px;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.ql-workspace-sidebar nav a:hover {
+    background: #18181b;
+}
+
+.ql-workspace-sidebar nav a.active {
+    background: #6366f120;
+    color: #c7d2fe;
+}
+
+.ql-workspace-user {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid #27272a;
+    overflow-wrap: anywhere;
+}
+
+.ql-workspace-user strong {
+    font-size: 14px;
+}
+
+.ql-workspace-user small {
+    font-size: 11px;
+    color: #a1a1aa;
+}
+
+.ql-workspace-content {
+    min-width: 0;
+}
+
+/* History dashboard */
+
+.ql-history-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+.ql-history-heading,
+.ql-history-card-header,
+.ql-history-actions,
+.ql-history-pagination {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.ql-history-heading,
+.ql-history-card-header,
+.ql-history-pagination {
+    justify-content: space-between;
+}
+
+.ql-history-heading h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 27px;
+    letter-spacing: -0.7px;
+}
+
+.ql-history-heading p {
+    color: #a1a1aa;
+    font-size: 14px;
+}
+
+.ql-history-metrics {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.ql-history-metrics > div {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background: #111113;
+    border: 1px solid #27272a;
+    border-radius: 12px;
+}
+
+.ql-history-metrics span {
+    color: #a1a1aa;
+    font-size: 12px;
+}
+
+.ql-history-metrics strong {
+    font-size: 28px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ql-history-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ql-history-filters input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.ql-history-filters select {
+    width: auto;
+    max-width: 100%;
+}
+
+.ql-history-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #111113;
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.ql-history-card h3,
+.ql-history-card p {
+    margin: 0;
+}
+
+.ql-history-card strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: capitalize;
+}
+
+.ql-history-card small {
+    color: #a1a1aa;
+    font-size: 12px;
+}
+
+.ql-history-card pre,
+.ql-history-dialog pre {
+    background: #09090b;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    padding: 14px;
+    color: #c7d2fe;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+    margin: 0;
+}
+
+.ql-history-status {
+    font-size: 11px;
+    text-transform: capitalize;
+}
+
+.ql-history-status.success {
+    color: #4ade80;
+}
+
+.ql-history-status.failed {
+    color: #f87171;
+}
+
+.ql-history-modal {
+    position: fixed;
+    inset: 0;
+    background: #000000b3;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.ql-history-dialog {
+    width: 100%;
+    max-width: 900px;
+    max-height: 85vh;
+    overflow: auto;
+    background: #111113;
+    border: 1px solid #3f3f46;
+    border-radius: 16px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+    .ql-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .ql-workspace-sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid #27272a;
+    }
+
+    .ql-workspace-sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .ql-workspace-user {
+        margin-top: 0;
+    }
+
+    .ql-history-metrics {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .ql-history-page {
+        padding: 16px;
+    }
+
+    .ql-auth-card {
+        padding: 24px;
+    }
+
+    .ql-history-card {
+        padding: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ql-auth-spinner {
+        animation: none;
+    }
+}
