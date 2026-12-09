@@ -1,0 +1,260 @@
+
+/* Buttons */
+
+.ql-ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+
+    font-weight: 500;
+    white-space: nowrap;
+
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.ql-ui-button-sm {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+
+.ql-ui-button-md {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 13px;
+}
+
+.ql-ui-button-lg {
+    height: 46px;
+    padding: 0 22px;
+    font-size: 14px;
+}
+
+.ql-ui-button-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+}
+
+.ql-ui-button-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.ql-ui-button-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.ql-ui-button-secondary {
+    background: var(--muted);
+    color: var(--foreground);
+    border-color: var(--border);
+}
+
+.ql-ui-button-secondary:hover:not(:disabled),
+.ql-ui-button-outline:hover:not(:disabled),
+.ql-ui-button-ghost:hover:not(:disabled) {
+    background: var(--surface-hover);
+}
+
+.ql-ui-button-outline {
+    background: transparent;
+    border-color: var(--border-strong);
+    color: var(--foreground);
+}
+
+.ql-ui-button-ghost {
+    background: transparent;
+    color: var(--muted-foreground);
+}
+
+.ql-ui-button-danger {
+    background: #dc2626;
+    color: white;
+}
+
+.ql-ui-button-danger:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+.ql-ui-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Cards */
+
+.ql-ui-card {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.ql-ui-card-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+}
+
+.ql-ui-card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.ql-ui-card-content {
+    padding: 0 20px 20px;
+}
+
+/* Badges */
+
+.ql-ui-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+
+    padding: 3px 9px;
+    border-radius: 6px;
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.ql-ui-badge-default {
+    color: var(--muted-foreground);
+    background: var(--muted);
+}
+
+.ql-ui-badge-primary {
+    color: var(--accent);
+    background: var(--primary-soft);
+}
+
+.ql-ui-badge-success {
+    color: var(--success);
+    background: var(--success-soft);
+}
+
+.ql-ui-badge-warning {
+    color: var(--warning);
+    background: var(--warning-soft);
+}
+
+.ql-ui-badge-danger {
+    color: var(--danger);
+    background: var(--danger-soft);
+}
+
+/* Inputs */
+
+.ql-ui-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+
+    color: var(--foreground);
+    background: var(--background);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    outline: none;
+
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.ql-ui-input::placeholder {
+    color: var(--muted-foreground);
+}
+
+.ql-ui-input:focus {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px #6366f120;
+}
+
+.ql-ui-input:disabled {
+    opacity: 0.5;
+}
+
+/* Theme switcher */
+
+.ql-theme-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+
+    padding: 3px;
+
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.ql-theme-option {
+    display: grid;
+    place-items: center;
+
+    width: 30px;
+    height: 30px;
+
+    color: var(--muted-foreground);
+    background: transparent;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    transition: all var(--transition-fast);
+}
+
+.ql-theme-option:hover {
+    color: var(--foreground);
+}
+
+.ql-theme-option.active {
+    color: var(--foreground);
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Loading */
+
+.ql-ui-spinner {
+    animation: ql-ui-spin 0.8s linear infinite;
+}
+
+.ql-ui-skeleton {
+    min-height: 14px;
+    background: var(--muted);
+    border-radius: var(--radius-md);
+    animation: ql-ui-pulse 1.6s ease infinite;
+}
+
+@keyframes ql-ui-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes ql-ui-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.45;
+    }
+}

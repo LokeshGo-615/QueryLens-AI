@@ -1,26 +1,64 @@
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import { QueryClientProvider } from "@tanstack/react-query";
+
+import {
+    QueryClientProvider,
+} from "@tanstack/react-query";
+
+import {
+    BrowserRouter,
+} from "react-router-dom";
+
 import { Toaster } from "sonner";
 
-import { queryClient } from "./config/queryClient";
-import App from "./App";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+
+import "./styles/tokens.css";
 import "./index.css";
+import "./styles/base.css";
+import "./styles/components.css";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
+import App from "./App";
 
+import {
+    queryClient,
+} from "./config/queryClient";
+
+import ThemeProvider from
+    "./components/theme/ThemeProvider";
+
+import {
+    useThemeStore,
+} from "./stores/theme.store";
+
+function AppToaster() {
+    const theme = useThemeStore(
+        (state) => state.resolvedTheme
+    );
+
+    return (
         <Toaster
-          position="top-right"
-          richColors
-          closeButton
+            theme={theme}
+            position="bottom-right"
+            richColors
+            closeButton
         />
-      </BrowserRouter>
-    </QueryClientProvider>
-  </StrictMode>
+    );
+}
+
+createRoot(
+    document.getElementById("root")!
+).render(
+    <StrictMode>
+        <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+                <ThemeProvider>
+                    <App />
+                    <AppToaster />
+                </ThemeProvider>
+            </BrowserRouter>
+        </QueryClientProvider>
+    </StrictMode>
 );

@@ -12,7 +12,7 @@ import {
     ShieldCheck,
     LogOut,
 } from "lucide-react";
-
+import ThemeSwitcher from "../ui/ThemeSwitcher";
 import {
     useMutation,
     useQueryClient,
@@ -106,6 +106,7 @@ export default function WorkspaceLayout() {
                     <strong>{user?.name}</strong>
 
                     <small>{user?.email}</small>
+                    <ThemeSwitcher />
 
                     <button
                         className="ql-auth-secondary"

@@ -1,9 +1,9 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Editor from "@monaco-editor/react";
 import { toast } from "sonner";
-
-import { useEffect } from "react";
+import {
+    useThemeStore,
+} from "../../stores/theme.store";
 
 import { useLocation } from "react-router-dom";
 
@@ -11,8 +11,6 @@ import {
     useMutation,
     useQueryClient,
 } from "@tanstack/react-query";
-
-import { Bookmark } from "lucide-react";
 
 import { historyApi } from "../../api/history.api";
 
@@ -24,6 +22,7 @@ import {
     LoaderCircle,
     RotateCcw,
     AlertTriangle,
+    Bookmark,
 } from "lucide-react";
 
 import IndexAdvisor from
@@ -100,6 +99,10 @@ export default function Playground() {
 
     const [selectedNode, setSelectedNode] =
         useState<ExecutionPlanNode | null>(null);
+
+    const resolvedTheme = useThemeStore(
+        (state) => state.resolvedTheme
+    );
 
     const {
         mutate,
@@ -321,7 +324,7 @@ export default function Playground() {
 
                         defaultLanguage="sql"
 
-                        theme="vs-dark"
+                        theme={resolvedTheme === "dark" ? "vs-dark" : "light"}
 
                         value={query}
 
@@ -335,7 +338,12 @@ export default function Playground() {
                                 enabled: false,
                             },
 
+                            fontFamily: "'Geist Mono Variable', monospace",
                             fontSize: 14,
+                            lineHeight: 24,
+                            fontLigatures: true,
+                            smoothScrolling: true,
+                            cursorSmoothCaretAnimation: "on",
 
                             automaticLayout: true,
 
