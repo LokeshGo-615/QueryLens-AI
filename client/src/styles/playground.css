@@ -1,0 +1,246 @@
+
+.ql-v2-playground-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ql-v2-playground-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ql-v2-editor,
+.ql-v2-schema {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.ql-v2-editor-header,
+.ql-v2-editor-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.ql-v2-editor-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.ql-v2-editor-header > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ql-v2-editor-header svg {
+  color: var(--accent);
+}
+
+.ql-v2-editor-footer {
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+}
+
+.ql-v2-editor-footer kbd {
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--muted);
+}
+
+.ql-v2-query-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.ql-v2-schema {
+  position: sticky;
+  top: 82px;
+}
+
+.ql-v2-schema-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.ql-v2-schema-heading svg {
+  color: var(--accent);
+}
+
+.ql-v2-schema-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  margin: 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--muted-foreground);
+  background: var(--background);
+}
+
+.ql-v2-schema-search input {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  color: var(--foreground);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: 12px;
+}
+
+.ql-v2-schema-search:focus-within {
+  border-color: var(--ring);
+}
+
+.ql-v2-schema-dataset {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.ql-v2-schema-tables {
+  padding: 0 8px 12px;
+  max-height: 65vh;
+  overflow: auto;
+}
+
+.ql-v2-schema-table {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  font-size: 12px;
+}
+
+.ql-v2-schema-table:hover {
+  background: var(--surface-hover);
+}
+
+.ql-v2-schema-table svg {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+.ql-v2-schema-table span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ql-v2-schema-table small {
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+
+.ql-v2-schema-columns {
+  padding: 4px 5px 10px 22px;
+  border-left: 1px solid var(--border);
+  margin-left: 13px;
+}
+
+.ql-v2-schema-column {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  font-size: 11px;
+}
+
+.ql-v2-schema-column svg {
+  flex-shrink: 0;
+  color: var(--warning);
+}
+
+.ql-v2-schema-column span {
+  overflow-wrap: anywhere;
+}
+
+.ql-v2-schema-column small {
+  margin-left: auto;
+  font-size: 9px;
+  color: var(--muted-foreground);
+  text-align: right;
+}
+
+.ql-v2-schema-indexes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 10px;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+
+.ql-v2-schema-indexes code {
+  overflow-wrap: anywhere;
+}
+
+.ql-v2-schema-message {
+  padding: 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+@media (max-width: 1200px) {
+  .ql-v2-playground-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1050px) {
+  .ql-v2-playground-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ql-v2-schema {
+    position: static;
+  }
+
+  .ql-v2-schema-tables {
+    max-height: 260px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ql-v2-editor-language {
+    display: none;
+  }
+
+  .ql-v2-editor-footer {
+    flex-wrap: wrap;
+  }
+}

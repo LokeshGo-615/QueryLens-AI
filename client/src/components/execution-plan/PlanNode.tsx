@@ -1,133 +1,229 @@
-
 import { memo } from "react";
 
 import {
-  Handle,
-  Position,
+    Handle,
+    Position,
 } from "@xyflow/react";
 
 import type { NodeProps } from "@xyflow/react";
 
 import {
-  Database,
-  GitMerge,
-  Layers,
-  AlertTriangle,
-  ArrowUpDown,
-  Activity,
+    Database,
+    GitMerge,
+    Layers,
+    AlertTriangle,
+    ArrowUpDown,
+    Activity,
 } from "lucide-react";
 
 import {
-  NODE_WIDTH,
-  NODE_HEIGHT,
+    NODE_WIDTH,
+    NODE_HEIGHT,
 } from "../../utils/planLayout";
 
 import type {
-  FlowPlanNode,
+    FlowPlanNode,
 } from "../../utils/planLayout";
 
+const severityColors = {
+    low: "var(--accent)",
+    medium: "var(--warning)",
+    high: "var(--danger)",
+};
+
 const PlanNode = memo(
-  ({ data, selected }: NodeProps<FlowPlanNode>) => {
+    ({ data, selected }: NodeProps<FlowPlanNode>) => {
 
-    const { plan, bottlenecks } = data;
+        const { plan, bottlenecks } = data;
 
-    const hasHighSeverity = bottlenecks.some(
-      (item) => item.severity === "high"
-    );
+        const hasHighSeverity = bottlenecks.some(
+            (item) => item.severity === "high"
+        );
 
-    const hasWarning = bottlenecks.length > 0;
+        const hasMediumSeverity = bottlenecks.some(
+            (item) => item.severity === "medium"
+        );
 
-    const color = hasHighSeverity
-      ? "#ef4444"
-      : hasWarning
-      ? "#f59e0b"
-      : plan.nodeType.includes("Index")
-      ? "#22c55e"
-      : "#818cf8";
+        const hasWarning = bottlenecks.length > 0;
 
-    const Icon = plan.nodeType.includes("Scan")
-      ? Database
-      : plan.nodeType.includes("Join") ||
-        plan.nodeType === "Nested Loop"
-      ? GitMerge
-      : plan.nodeType.includes("Sort")
-      ? ArrowUpDown
-      : plan.nodeType.includes("Aggregate")
-      ? Layers
-      : Activity;
+        const color = hasHighSeverity
+            ? severityColors.high
+            : hasMediumSeverity
+                ? severityColors.medium
+                : hasWarning
+                    ? severityColors.low
+                    : plan.nodeType.includes("Index")
+                        ? "var(--success)"
+                        : "var(--accent)";
 
-    return (
-      <div
-        className={`ql-plan-node ${
-          selected ? "ql-plan-node-selected" : ""
-        }`}
-        style={{
-          width: NODE_WIDTH,
-          height: NODE_HEIGHT,
-          borderColor: color,
-        }}
-      >
-        <Handle
-          type="target"
-          position={Position.Top}
-          isConnectable={false}
-        />
+        const Icon = plan.nodeType.includes("Scan")
+            ? Database
+            : plan.nodeType.includes("Join") ||
+                plan.nodeType === "Nested Loop"
+                ? GitMerge
+                : plan.nodeType.includes("Sort")
+                    ? ArrowUpDown
+                    : plan.nodeType.includes("Aggregate")
+                        ? Layers
+                        : Activity;
 
-        <div className="ql-node-header">
-          <Icon size={17} color={color} />
+        return (
+            <div
+                className={`ql-plan-node ${
+                    selected
+                        ? "ql-plan-node-selected"
+                        : ""
+                }`}
+                style={{
+                    width: NODE_WIDTH,
+                    height: NODE_HEIGHT,
 
-          <strong title={plan.nodeType}>
-            {plan.nodeType}
-          </strong>
+                    background: "var(--surface)",
 
-          {hasWarning && (
-            <AlertTriangle
-              size={16}
-              color={color}
-            />
-          )}
-        </div>
+                    color: "var(--foreground)",
 
-        <div
-          className="ql-node-relation"
-          title={plan.relationName ?? undefined}
-        >
-          {plan.relationName ??
-            plan.joinType ??
-            "Database operation"}
-        </div>
+                    borderColor: selected
+                        ? "var(--accent)"
+                        : hasWarning
+                            ? color
+                            : "var(--border-strong)",
+                }}
+            >
 
-        <div className="ql-node-metrics">
-          <div>
-            <span>Time / loop</span>
-            <strong>
-              {plan.actualTotalTime.toFixed(2)} ms
-            </strong>
-          </div>
+                {/* Incoming graph connection */}
 
-          <div>
-            <span>Rows / loop</span>
-            <strong>
-              {plan.actualRows.toLocaleString()}
-            </strong>
-          </div>
+                <Handle
+                    type="target"
+                    position={Position.Top}
+                    isConnectable={false}
+                    style={{
+                        background: "var(--muted-foreground)",
+                        borderColor: "var(--surface)",
+                    }}
+                />
 
-          <div>
-            <span>Cost</span>
-            <strong>
-              {plan.totalCost.toFixed(2)}
-            </strong>
-          </div>
-        </div>
+                {/* Node header */}
 
-        <Handle
-          type="source"
-          position={Position.Bottom}
-          isConnectable={false}
-        />
-      </div>
-    );
-  }
+                <div className="ql-node-header">
+
+                    <Icon
+                        size={17}
+                        color={color}
+                    />
+
+                    <strong
+                        title={plan.nodeType}
+                        style={{
+                            color: "var(--foreground)",
+                        }}
+                    >
+                        {plan.nodeType}
+                    </strong>
+
+                    {hasWarning && (
+                        <AlertTriangle
+                            size={16}
+                            color={color}
+                        />
+                    )}
+
+                </div>
+
+                {/* Relation information */}
+
+                <div
+                    className="ql-node-relation"
+                    title={plan.relationName ?? undefined}
+                    style={{
+                        color: "var(--muted-foreground)",
+                    }}
+                >
+                    {plan.relationName ??
+                        plan.joinType ??
+                        "Database operation"}
+                </div>
+
+                {/* Execution metrics */}
+
+                <div className="ql-node-metrics">
+
+                    <div>
+
+                        <span
+                            style={{
+                                color: "var(--muted-foreground)",
+                            }}
+                        >
+                            Time / loop
+                        </span>
+
+                        <strong
+                            style={{
+                                color: "var(--foreground)",
+                            }}
+                        >
+                            {plan.actualTotalTime.toFixed(2)} ms
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span
+                            style={{
+                                color: "var(--muted-foreground)",
+                            }}
+                        >
+                            Rows / loop
+                        </span>
+
+                        <strong
+                            style={{
+                                color: "var(--foreground)",
+                            }}
+                        >
+                            {plan.actualRows.toLocaleString()}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span
+                            style={{
+                                color: "var(--muted-foreground)",
+                            }}
+                        >
+                            Cost
+                        </span>
+
+                        <strong
+                            style={{
+                                color: "var(--foreground)",
+                            }}
+                        >
+                            {plan.totalCost.toFixed(2)}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                {/* Outgoing graph connection */}
+
+                <Handle
+                    type="source"
+                    position={Position.Bottom}
+                    isConnectable={false}
+                    style={{
+                        background: "var(--muted-foreground)",
+                        borderColor: "var(--surface)",
+                    }}
+                />
+
+            </div>
+        );
+    }
 );
 
 PlanNode.displayName = "PlanNode";

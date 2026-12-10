@@ -5,7 +5,9 @@
     --font-sans: "Geist Variable", sans-serif;
     --font-mono: "Geist Mono Variable", monospace;
 
-    /* Light theme */
+    /* =========================
+       LIGHT THEME
+    ========================= */
 
     --background: #fafafa;
     --foreground: #18181b;
@@ -65,35 +67,39 @@
     color-scheme: light;
 }
 
+/* =========================
+   DARK THEME
+========================= */
+
 :root[data-theme="dark"] {
     --background: #09090b;
     --foreground: #fafafa;
 
     --surface: #111113;
-    --surface-hover: #18181b;
+    --surface-hover: #202024;
     --surface-raised: #18181b;
 
     --border: #27272a;
     --border-strong: #3f3f46;
 
-    --muted: #18181b;
+    --muted: #27272a;
     --muted-foreground: #a1a1aa;
 
     --primary: #6366f1;
     --primary-hover: #4f46e5;
     --primary-foreground: #ffffff;
-    --primary-soft: #6366f120;
+    --primary-soft: #6366f11a;
 
     --accent: #818cf8;
 
     --success: #4ade80;
-    --success-soft: #22c55e15;
+    --success-soft: #22c55e1a;
 
     --warning: #fbbf24;
-    --warning-soft: #f59e0b15;
+    --warning-soft: #f59e0b1a;
 
     --danger: #f87171;
-    --danger-soft: #ef444415;
+    --danger-soft: #ef44441a;
 
     --ring: #818cf8;
 

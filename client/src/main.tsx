@@ -19,6 +19,12 @@ import "./styles/tokens.css";
 import "./index.css";
 import "./styles/base.css";
 import "./styles/components.css";
+import "./styles/landing.css";
+import "./styles/auth.css";
+import "./styles/workspace.css";
+import "./styles/playground.css";
+import "./styles/analytics.css";
+import "./styles/polish.css";
 
 import App from "./App";
 

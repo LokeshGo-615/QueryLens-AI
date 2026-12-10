@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -7,10 +6,21 @@ import {
     useQueryClient,
 } from "@tanstack/react-query";
 
+import PageHeader from
+  "../../components/workspace/PageHeader";
+
+import EmptyState from
+  "../../components/ui/EmptyState";
+
+import ErrorState from
+  "../../components/ui/ErrorState";
+
+import SearchToolbar from
+  "../../components/ui/SearchToolbar";
+
 import { useNavigate } from "react-router-dom";
 
 import {
-    History,
     Trash2,
     ArrowUpRight,
     Bookmark,
@@ -154,19 +164,13 @@ export default function HistoryPage() {
     ];
 
     return (
-        <main className="ql-history-page">
+        <main className="ql-v2-page ql-history-page">
 
             <div className="ql-history-heading">
-                <div>
-                    <h1>
-                        <History size={25} />
-                        Query History
-                    </h1>
-
-                    <p>
-                        Review your SQL performance experiments.
-                    </p>
-                </div>
+                <PageHeader
+                    title="Query History"
+                    description="Review previous SQL executions, analyses and optimization reports."
+                />
 
                 <button
                     className="ql-auth-secondary"
@@ -197,9 +201,7 @@ export default function HistoryPage() {
             </div>
 
             {stats.isError && (
-                <p className="ql-auth-error">
-                    Unable to load statistics.
-                </p>
+                <ErrorState message="Unable to load statistics." onRetry={() => { void stats.refetch(); }} />
             )}
 
             <form
@@ -210,16 +212,19 @@ export default function HistoryPage() {
                     setSearch(searchInput);
                 }}
             >
-                <input
-                    placeholder="Search SQL queries..."
-                    maxLength={200}
+                <SearchToolbar
                     value={searchInput}
-                    onChange={(e) =>
-                        setSearchInput(e.target.value)
-                    }
+                    onChange={(value) => {
+                        setSearchInput(value.slice(0, 200));
+                        if (!value) {
+                            setSearch("");
+                            setPage(1);
+                        }
+                    }}
+                    placeholder="Search query history..."
                 />
 
-                <button className="ql-auth-secondary">
+                <button type="submit" className="ql-auth-secondary">
                     Search
                 </button>
 
@@ -271,17 +276,20 @@ export default function HistoryPage() {
             )}
 
             {history.isError && (
-                <p className="ql-auth-error">
-                    {getOptimizationError(history.error)}
-                </p>
+                <ErrorState message={getOptimizationError(history.error)} onRetry={() => { void history.refetch(); }} />
             )}
 
-            {history.data?.items.length === 0 && (
-                <div className="ql-history-card">
-                    No matching history entries.
-                </div>
+            {history.isSuccess && history.data.items.length === 0 && (
+                <EmptyState
+                    title={search || operation || status ? "No matching history entries" : "No query history"}
+                    description={search || operation || status
+                        ? "Try changing your search or filters."
+                        : "Execute or analyze a query to see your activity here."}
+                />
             )}
 
+            {history.isSuccess && history.data.items.length > 0 && (
+                <div className="ql-v2-table-container">
             {history.data?.items.map((item) => (
                 <article
                     className="ql-history-card"
@@ -376,6 +384,9 @@ export default function HistoryPage() {
                 </article>
             ))}
 
+                </div>
+            )}
+
             <div className="ql-history-pagination">
                 <button
                     className="ql-auth-secondary"
@@ -430,9 +441,7 @@ export default function HistoryPage() {
                         )}
 
                         {details.isError && (
-                            <p className="ql-auth-error">
-                                Unable to load report.
-                            </p>
+                            <ErrorState message="Unable to load report." onRetry={() => { void details.refetch(); }} />
                         )}
 
                         {details.data && (

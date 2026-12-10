@@ -1,142 +1,156 @@
-
 import { DiffEditor } from "@monaco-editor/react";
 
 import {
-  Copy,
-  Code2,
-  Info,
+    Copy,
+    Code2,
+    Info,
 } from "lucide-react";
+
+import { useThemeStore } from "../../stores/theme.store";
 
 import { toast } from "sonner";
 
 interface Props {
-  originalQuery: string;
-  optimizedQuery: string;
-  explanation: string | null;
+    originalQuery: string;
+    optimizedQuery: string;
+    explanation: string | null;
 }
 
 export default function QueryRewriteViewer({
-  originalQuery,
-  optimizedQuery,
-  explanation,
+    originalQuery,
+    optimizedQuery,
+    explanation,
 }: Props) {
 
-  const copyQuery = async () => {
+    const resolvedTheme = useThemeStore(
+        (state) => state.resolvedTheme
+    );
 
-    try {
+    const copyQuery = async () => {
 
-      await navigator.clipboard.writeText(
-        optimizedQuery
-      );
+        try {
 
-      toast.success(
-        "Optimized SQL copied"
-      );
+            await navigator.clipboard.writeText(
+                optimizedQuery
+            );
 
-    } catch {
+            toast.success(
+                "Optimized SQL copied"
+            );
 
-      toast.error(
-        "Unable to copy SQL to clipboard"
-      );
-    }
-  };
+        } catch {
 
-  return (
+            toast.error(
+                "Unable to copy SQL to clipboard"
+            );
+        }
+    };
 
-    <section className="ql-opt-rewrite">
+    return (
 
-      <div className="ql-opt-section-header">
+        <section className="ql-opt-rewrite">
 
-        <div className="ql-opt-section-heading">
+            <div className="ql-opt-section-header">
 
-          <Code2 size={19} />
+                <div className="ql-opt-section-heading">
 
-          <h3>SQL rewrite comparison</h3>
+                    <Code2 size={19} />
 
-        </div>
+                    <h3>SQL rewrite comparison</h3>
 
-        <button
-          type="button"
-          className="ql-opt-button secondary"
-          onClick={copyQuery}
-        >
+                </div>
 
-          <Copy size={15} />
+                <button
+                    type="button"
+                    className="ql-opt-button secondary"
+                    onClick={copyQuery}
+                >
 
-          Copy SQL
+                    <Copy size={15} />
 
-        </button>
+                    Copy SQL
 
-      </div>
+                </button>
 
-      <div className="ql-opt-diff-labels">
+            </div>
 
-        <span>Original query</span>
+            <div className="ql-opt-diff-labels">
 
-        <span>Suggested rewrite</span>
+                <span>Original query</span>
 
-      </div>
+                <span>Suggested rewrite</span>
 
-      <div className="ql-opt-diff-editor">
+            </div>
 
-        <DiffEditor
+            <div className="ql-opt-diff-editor">
 
-          height="300px"
+                <DiffEditor
 
-          language="sql"
+                    height="300px"
 
-          theme="vs-dark"
+                    language="sql"
 
-          original={originalQuery}
+                    theme={
+                        resolvedTheme === "dark"
+                            ? "vs-dark"
+                            : "light"
+                    }
 
-          modified={optimizedQuery}
+                    original={originalQuery}
 
-          options={{
+                    modified={optimizedQuery}
 
-            readOnly: true,
+                    options={{
 
-            originalEditable: false,
+                        readOnly: true,
 
-            renderSideBySide: true,
+                        originalEditable: false,
 
-            automaticLayout: true,
+                        renderSideBySide: true,
 
-            minimap: {
-              enabled: false,
-            },
+                        automaticLayout: true,
 
-            fontSize: 13,
+                        minimap: {
+                            enabled: false,
+                        },
 
-            scrollBeyondLastLine: false,
+                        fontFamily:
+                            "'Geist Mono Variable', monospace",
 
-            wordWrap: "on",
+                        fontSize: 13,
 
-            renderOverviewRuler: false,
+                        lineHeight: 23,
 
-          }}
+                        scrollBeyondLastLine: false,
 
-        />
+                        wordWrap: "on",
 
-      </div>
+                        renderOverviewRuler: false,
 
-      {explanation && (
+                    }}
 
-        <div className="ql-opt-rewrite-explanation">
+                />
 
-          <Info size={18} />
+            </div>
 
-          <div>
+            {explanation && (
 
-            <strong>Why this rewrite?</strong>
+                <div className="ql-opt-rewrite-explanation">
 
-            <p>{explanation}</p>
+                    <Info size={18} />
 
-          </div>
+                    <div>
 
-        </div>
+                        <strong>Why this rewrite?</strong>
 
-      )}
+                        <p>{explanation}</p>
 
-    </section>
-  );
+                    </div>
+
+                </div>
+
+            )}
+
+        </section>
+    );
 }

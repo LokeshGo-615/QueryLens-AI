@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
-import Editor from "@monaco-editor/react";
 import { toast } from "sonner";
-import {
-    useThemeStore,
-} from "../../stores/theme.store";
 
 import { useLocation } from "react-router-dom";
+
+import SqlEditor from
+    "../../components/playground/SqlEditor";
+
+import PageHeader from "../../components/workspace/PageHeader";
+import SchemaExplorer from "../../components/playground/SchemaExplorer";
+import { useDatasetSchema } from "../../hooks/useDatasetSchema";
+import EmptyState from "../../components/ui/EmptyState";
+import ErrorState from "../../components/ui/ErrorState";
+import "../../styles/playground.css";
 
 import {
     useMutation,
@@ -21,7 +27,6 @@ import {
     Activity,
     LoaderCircle,
     RotateCcw,
-    AlertTriangle,
     Bookmark,
 } from "lucide-react";
 
@@ -93,16 +98,13 @@ WHERE customer_id + 0 = 105;`,
 ];
 
 export default function Playground() {
+    const schema = useDatasetSchema();
 
     const [query, setQuery] =
         useState(DEFAULT_QUERY);
 
     const [selectedNode, setSelectedNode] =
         useState<ExecutionPlanNode | null>(null);
-
-    const resolvedTheme = useThemeStore(
-        (state) => state.resolvedTheme
-    );
 
     const {
         mutate,
@@ -229,55 +231,20 @@ export default function Playground() {
 
     return (
 
-        <div className="ql-app">
-
-            <header className="ql-header">
-
-                <div className="ql-brand">
-
-                    <Database size={26} />
-
-                    <span>QueryLens</span>
-
-                </div>
-
-                <span className="ql-muted">
-                    SQL Intelligence Platform
-                </span>
-
-            </header>
-
-            <main className="ql-main">
-
-                {/* Page heading */}
-
-                <section className="ql-page-title">
-
-                    <div>
-
-                        <span className="ql-eyebrow">
-                            PERFORMANCE WORKSPACE
-                        </span>
-
-                        <h1>SQL Playground</h1>
-
-                        <p>
-                            Analyze, optimize and understand
-                            how PostgreSQL executes your queries.
-                        </p>
-
-                    </div>
-
-                    <div className="ql-dataset">
-
-                        <Database size={16} />
-
-                        E-Commerce Dataset
-
-                    </div>
-
-                </section>
-
+        <div className="ql-v2-page">
+            <PageHeader
+                title="SQL Playground"
+                description="Analyze, optimize and understand PostgreSQL query performance."
+                actions={<span className="ql-v2-dataset-label"><Database size={16} /> E-Commerce Dataset</span>}
+            />
+            <div className="ql-v2-playground-layout">
+                <SchemaExplorer
+                    tables={schema.data?.tables ?? []}
+                    datasetName="E-Commerce"
+                    loading={schema.isPending}
+                    error={schema.isError ? "Unable to load database schema." : undefined}
+                />
+                <div className="ql-v2-playground-main">
                 {/* SQL Editor */}
 
                 <section className="ql-panel">
@@ -290,7 +257,7 @@ export default function Playground() {
 
                     </div>
 
-                    <div className="ql-examples">
+                    <div className="ql-v2-query-toolbar ql-examples">
 
                         {EXAMPLE_QUERIES.map((example) => (
 
@@ -318,51 +285,14 @@ export default function Playground() {
 
                     </div>
 
-                    <Editor
-
-                        height="260px"
-
-                        defaultLanguage="sql"
-
-                        theme={resolvedTheme === "dark" ? "vs-dark" : "light"}
-
-                        value={query}
-
-                        onChange={(value) =>
-                            setQuery(value ?? "")
-                        }
-
-                        options={{
-
-                            minimap: {
-                                enabled: false,
-                            },
-
-                            fontFamily: "'Geist Mono Variable', monospace",
-                            fontSize: 14,
-                            lineHeight: 24,
-                            fontLigatures: true,
-                            smoothScrolling: true,
-                            cursorSmoothCaretAnimation: "on",
-
-                            automaticLayout: true,
-
-                            scrollBeyondLastLine: false,
-
-                            padding: {
-                                top: 16,
-                                bottom: 16,
-                            },
-
-                            wordWrap: "on",
-
-                            readOnly: isPending,
-
-                        }}
-
+                    <SqlEditor
+                        query={query}
+                        onChange={setQuery}
+                        disabled={isPending}
+                        onRun={handleAnalyze}
                     />
 
-                    <div className="ql-editor-footer">
+                    <div className="ql-v2-query-toolbar">
 
                         <span className="ql-muted">
 
@@ -476,51 +406,21 @@ export default function Playground() {
                 )}
 
                 {/* Analysis error state */}
-
                 {isError && !isPending && (
-
-                    <div className="ql-panel ql-empty">
-
-                        <AlertTriangle
-
-                            size={30}
-
-                            color="#ef4444"
-
-                        />
-
-                        <h3>Query analysis failed</h3>
-
-                        <p>
-
-                            Check the SQL syntax and
-                            backend connection, then retry.
-
-                        </p>
-
-                    </div>
-
+                    <ErrorState
+                        title="Query analysis failed"
+                        message="Check the SQL syntax and backend connection, then retry."
+                        onRetry={handleAnalyze}
+                    />
                 )}
 
                 {/* Analysis empty state */}
-
                 {!data && !isPending && !isError && (
-
-                    <div className="ql-panel ql-empty">
-
-                        <Activity size={35} />
-
-                        <h3>Ready to analyze</h3>
-
-                        <p>
-
-                            Write a SQL query and click
-                            Analyze Query to get started.
-
-                        </p>
-
-                    </div>
-
+                    <EmptyState
+                        title="Ready to analyze"
+                        description="Write a SQL query and click Analyze Query to get started."
+                        icon={<Activity size={26} />}
+                    />
                 )}
 
                 {/* Analysis results */}
@@ -550,34 +450,23 @@ export default function Playground() {
 
                         {/* Analysis metrics */}
 
-                        <AnalysisMetrics analysis={data} />
+                        <AnalysisMetrics metrics={data.metrics} />
 
                         {/* Execution plan and node details */}
 
                         <div className="ql-analysis-grid">
 
                             <PlanVisualizer
-
                                 key={data.analyzedAt}
-
                                 root={data.executionPlan}
-
                                 bottlenecks={data.bottlenecks}
-
-                                selectedNodeId={
-                                    selectedNode?.id ?? null
-                                }
-
+                                selectedNodeId={selectedNode?.id ?? null}
                                 onSelectNode={setSelectedNode}
-
                             />
 
                             <NodeDetails
-
                                 node={selectedNode}
-
                                 bottlenecks={data.bottlenecks}
-
                             />
 
                         </div>
@@ -683,7 +572,8 @@ export default function Playground() {
 
                 />
 
-            </main>
+                </div>
+            </div>
 
         </div>
 

@@ -1,440 +1,502 @@
 import { useState } from "react";
 
 import {
-  TrendingUp,
-  TrendingDown,
-  Minus,
-  Activity,
+    TrendingUp,
+    TrendingDown,
+    Minus,
+    Activity,
 } from "lucide-react";
 
 import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend,
-  BarChart,
-  Bar,
-  Cell,
+    ResponsiveContainer,
+    LineChart,
+    Line,
+    CartesianGrid,
+    XAxis,
+    YAxis,
+    Tooltip,
+    Legend,
+    BarChart,
+    Bar,
+    Cell,
 } from "recharts";
 
 import PlanVisualizer from
-  "../execution-plan/PlanVisualizer";
+    "../execution-plan/PlanVisualizer";
 
 import type {
-  RewriteBenchmarkResult,
+    RewriteBenchmarkResult,
 } from "../../types/optimization.types";
 
 interface Props {
-  result: RewriteBenchmarkResult;
+    result: RewriteBenchmarkResult;
 }
 
+const baselineColor = "#94a3b8";
+const optimizedColor = "#6366f1";
+
+const tooltipStyle = {
+    background: "var(--surface-raised)",
+    border: "1px solid var(--border)",
+    borderRadius: 9,
+    color: "var(--foreground)",
+    fontSize: 12,
+};
+
+const axisTickStyle = {
+    fill: "var(--muted-foreground)",
+    fontSize: 11,
+};
+
+const tooltipTextStyle = {
+    color: "var(--foreground)",
+};
+
 export default function RewriteBenchmarkResults({
-  result,
+    result,
 }: Props) {
 
-  const [plan, setPlan] =
-    useState<"original" | "optimized">(
-      "original"
+    const [plan, setPlan] =
+        useState<"original" | "optimized">(
+            "original"
+        );
+
+    const [selectedNodeId, setSelectedNodeId] =
+        useState<string | null>(null);
+
+    const comparison = result.comparison;
+
+    const improved =
+        comparison.verdict === "improved";
+
+    const regressed =
+        comparison.verdict === "regressed";
+
+    const VerdictIcon = improved
+        ? TrendingUp
+        : regressed
+            ? TrendingDown
+            : Minus;
+
+    const lineData = result.original.runs.map(
+        (run, index) => ({
+
+            run: run.runNumber,
+
+            original: run.executionTimeMs,
+
+            optimized:
+                result.optimized.runs[index]
+                    ?.executionTimeMs ?? null,
+        })
     );
 
-  const [selectedNodeId, setSelectedNodeId] =
-    useState<string | null>(null);
+    const barData = [
 
-  const comparison = result.comparison;
+        {
+            name: "Original",
+            latency: comparison.baselineMedianMs,
+        },
 
-  const improved =
-    comparison.verdict === "improved";
+        {
+            name: "Optimized",
+            latency: comparison.optimizedMedianMs,
+        },
 
-  const regressed =
-    comparison.verdict === "regressed";
+    ];
 
-  const VerdictIcon = improved
-    ? TrendingUp
-    : regressed
-      ? TrendingDown
-      : Minus;
+    const activePlan =
+        plan === "original"
+            ? result.original.executionPlan
+            : result.optimized.executionPlan;
 
-  const lineData = result.original.runs.map(
-    (run, index) => ({
+    return (
 
-      run: run.runNumber,
+        <section className="ql-opt-benchmark">
 
-      original: run.executionTimeMs,
+            {/* Benchmark heading */}
 
-      optimized:
-        result.optimized.runs[index]
-          ?.executionTimeMs ?? null,
+            <div className="ql-opt-section-header">
 
-    })
-  );
+                <div className="ql-opt-section-heading">
 
-  const barData = [
+                    <Activity size={19} />
 
-    {
-      name: "Original",
-      latency: comparison.baselineMedianMs,
-    },
+                    <h3>Rewrite performance</h3>
 
-    {
-      name: "Optimized",
-      latency: comparison.optimizedMedianMs,
-    },
+                </div>
 
-  ];
+                <span
+                    className={
+                        improved
+                            ? "ql-opt-success"
+                            : regressed
+                                ? "ql-opt-danger"
+                                : "ql-opt-warning"
+                    }
+                >
 
-  const activePlan =
-    plan === "original"
-      ? result.original.executionPlan
-      : result.optimized.executionPlan;
+                    <VerdictIcon size={16} />
 
-  return (
+                    {comparison.verdict}
 
-    <section className="ql-opt-benchmark">
+                </span>
 
-      <div className="ql-opt-section-header">
+            </div>
 
-        <div className="ql-opt-section-heading">
+            {/* Benchmark metrics */}
 
-          <Activity size={19} />
+            <div className="ql-opt-metrics">
 
-          <h3>Rewrite performance</h3>
+                <div className="ql-opt-metric">
 
-        </div>
+                    <span>Original median</span>
 
-        <span
-          className={
-            improved
-              ? "ql-opt-success"
-              : regressed
-                ? "ql-opt-danger"
-                : "ql-opt-warning"
-          }
-        >
+                    <strong>
 
-          <VerdictIcon size={16} />
+                        {comparison.baselineMedianMs
+                            .toFixed(3)} ms
 
-          {comparison.verdict}
+                    </strong>
 
-        </span>
+                </div>
 
-      </div>
+                <div className="ql-opt-metric">
 
-      <div className="ql-opt-metrics">
+                    <span>Optimized median</span>
 
-        <div className="ql-opt-metric">
+                    <strong>
 
-          <span>Original median</span>
+                        {comparison.optimizedMedianMs
+                            .toFixed(3)} ms
 
-          <strong>
+                    </strong>
 
-            {comparison.baselineMedianMs
-              .toFixed(3)} ms
+                </div>
 
-          </strong>
+                <div className="ql-opt-metric">
 
-        </div>
+                    <span>Latency reduction</span>
 
-        <div className="ql-opt-metric">
+                    <strong
+                        className={
+                            improved
+                                ? "ql-opt-success"
+                                : regressed
+                                    ? "ql-opt-danger"
+                                    : ""
+                        }
+                    >
 
-          <span>Optimized median</span>
+                        {comparison.improvementPercentage
+                            === null
+                            ? "—"
+                            : `${comparison.improvementPercentage.toFixed(2)}%`
+                        }
 
-          <strong>
+                    </strong>
 
-            {comparison.optimizedMedianMs
-              .toFixed(3)} ms
+                </div>
 
-          </strong>
+                <div className="ql-opt-metric">
 
-        </div>
+                    <span>Speedup</span>
 
-        <div className="ql-opt-metric">
+                    <strong>
 
-          <span>Latency reduction</span>
+                        {comparison.speedup === null
+                            ? "—"
+                            : `${comparison.speedup.toFixed(2)}×`
+                        }
 
-          <strong
-            className={
-              improved
-                ? "ql-opt-success"
-                : regressed
-                  ? "ql-opt-danger"
-                  : ""
-            }
-          >
+                    </strong>
 
-            {comparison.improvementPercentage
-              === null
-              ? "—"
-              : `${comparison.improvementPercentage.toFixed(2)}%`}
+                </div>
 
-          </strong>
+            </div>
 
-        </div>
+            {/* Benchmark charts */}
 
-        <div className="ql-opt-metric">
+            <div className="ql-opt-charts">
 
-          <span>Speedup</span>
+                {/* Median execution time */}
 
-          <strong>
+                <div className="ql-opt-chart">
 
-            {comparison.speedup === null
-              ? "—"
-              : `${comparison.speedup.toFixed(2)}×`}
+                    <h4>Median execution time</h4>
 
-          </strong>
+                    <ResponsiveContainer
+                        width="100%"
+                        height={240}
+                    >
 
-        </div>
+                        <BarChart data={barData}>
 
-      </div>
+                            <CartesianGrid
+                                stroke="var(--border)"
+                                strokeDasharray="4 4"
+                                vertical={false}
+                            />
 
-      <div className="ql-opt-charts">
+                            <XAxis
+                                dataKey="name"
+                                tick={axisTickStyle}
+                                axisLine={false}
+                                tickLine={false}
+                            />
 
-        <div className="ql-opt-chart">
+                            <YAxis
+                                tick={axisTickStyle}
+                                axisLine={false}
+                                tickLine={false}
+                                unit=" ms"
+                            />
+
+                            <Tooltip
+                                contentStyle={tooltipStyle}
+                                labelStyle={tooltipTextStyle}
+                                itemStyle={tooltipTextStyle}
+                                cursor={{
+                                    fill: "var(--border)",
+                                    fillOpacity: 0.2,
+                                }}
+                            />
 
-          <h4>Median execution time</h4>
+                            <Bar
+                                dataKey="latency"
+                                name="Median latency"
+                                radius={[6, 6, 0, 0]}
+                                maxBarSize={70}
+                            >
 
-          <ResponsiveContainer
-            width="100%"
-            height={240}
-          >
+                                <Cell fill={baselineColor} />
 
-            <BarChart data={barData}>
+                                <Cell fill={optimizedColor} />
 
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="#27272a"
-                vertical={false}
-              />
+                            </Bar>
 
-              <XAxis
-                dataKey="name"
-                stroke="#a1a1aa"
-              />
+                        </BarChart>
 
-              <YAxis
-                stroke="#a1a1aa"
-                unit=" ms"
-              />
+                    </ResponsiveContainer>
 
-              <Tooltip
-                contentStyle={{
-                  background: "#18181b",
-                  border: "1px solid #3f3f46",
-                  borderRadius: 8,
-                  color: "#fafafa",
-                }}
-              />
+                </div>
 
-              <Bar
-                dataKey="latency"
-                name="Median latency"
-                radius={[6, 6, 0, 0]}
-                maxBarSize={70}
-              >
+                {/* Execution time per run */}
 
-                <Cell fill="#71717a" />
+                <div className="ql-opt-chart">
 
-                <Cell fill="#818cf8" />
+                    <h4>Execution time per run</h4>
 
-              </Bar>
+                    <ResponsiveContainer
+                        width="100%"
+                        height={240}
+                    >
 
-            </BarChart>
+                        <LineChart data={lineData}>
 
-          </ResponsiveContainer>
+                            <CartesianGrid
+                                stroke="var(--border)"
+                                strokeDasharray="4 4"
+                                vertical={false}
+                            />
 
-        </div>
+                            <XAxis
+                                dataKey="run"
+                                tick={axisTickStyle}
+                                axisLine={false}
+                                tickLine={false}
+                            />
 
-        <div className="ql-opt-chart">
+                            <YAxis
+                                tick={axisTickStyle}
+                                axisLine={false}
+                                tickLine={false}
+                                unit=" ms"
+                            />
 
-          <h4>Execution time per run</h4>
+                            <Tooltip
+                                contentStyle={tooltipStyle}
+                                labelStyle={tooltipTextStyle}
+                                itemStyle={tooltipTextStyle}
+                                cursor={{
+                                    stroke: "var(--border-strong)",
+                                }}
+                            />
 
-          <ResponsiveContainer
-            width="100%"
-            height={240}
-          >
+                            <Legend
+                                formatter={(value) => (
+                                    <span
+                                        style={{
+                                            color: "var(--muted-foreground)",
+                                            fontSize: 12,
+                                        }}
+                                    >
+                                        {value}
+                                    </span>
+                                )}
+                            />
 
-            <LineChart data={lineData}>
+                            <Line
+                                type="monotone"
+                                dataKey="original"
+                                name="Original"
+                                stroke={baselineColor}
+                                strokeWidth={2}
+                            />
 
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="#27272a"
-              />
+                            <Line
+                                type="monotone"
+                                dataKey="optimized"
+                                name="Optimized"
+                                stroke={optimizedColor}
+                                strokeWidth={2}
+                            />
 
-              <XAxis
-                dataKey="run"
-                stroke="#a1a1aa"
-              />
+                        </LineChart>
 
-              <YAxis
-                stroke="#a1a1aa"
-                unit=" ms"
-              />
+                    </ResponsiveContainer>
 
-              <Tooltip
-                contentStyle={{
-                  background: "#18181b",
-                  border: "1px solid #3f3f46",
-                  borderRadius: 8,
-                  color: "#fafafa",
-                }}
-              />
+                </div>
 
-              <Legend />
+            </div>
 
-              <Line
-                type="monotone"
-                dataKey="original"
-                name="Original"
-                stroke="#a1a1aa"
-                strokeWidth={2}
-              />
+            {/* Detailed benchmark statistics */}
 
-              <Line
-                type="monotone"
-                dataKey="optimized"
-                name="Optimized"
-                stroke="#818cf8"
-                strokeWidth={2}
-              />
+            <div className="ql-opt-table-wrapper">
 
-            </LineChart>
+                <table className="ql-opt-table">
 
-          </ResponsiveContainer>
+                    <thead>
 
-        </div>
+                        <tr>
+                            <th>Statistic</th>
+                            <th>Original</th>
+                            <th>Optimized</th>
+                        </tr>
 
-      </div>
+                    </thead>
 
-      <div className="ql-opt-table-wrapper">
+                    <tbody>
 
-        <table className="ql-opt-table">
+                        {([
+                            ["Minimum", "min"],
+                            ["Maximum", "max"],
+                            ["Mean", "mean"],
+                            ["Median", "median"],
+                            ["P95", "p95"],
+                            ["Std. deviation", "standardDeviation"],
+                        ] as const).map(([label, key]) => (
 
-          <thead>
+                            <tr key={key}>
 
-            <tr>
-              <th>Statistic</th>
-              <th>Original</th>
-              <th>Optimized</th>
-            </tr>
+                                <td>{label}</td>
 
-          </thead>
+                                <td>
 
-          <tbody>
+                                    {result.original.statistics[key]
+                                        .toFixed(3)} ms
 
-            {([
-              ["Minimum", "min"],
-              ["Maximum", "max"],
-              ["Mean", "mean"],
-              ["Median", "median"],
-              ["P95", "p95"],
-              ["Std. deviation", "standardDeviation"],
-            ] as const).map(([label, key]) => (
+                                </td>
 
-              <tr key={key}>
+                                <td>
 
-                <td>{label}</td>
+                                    {result.optimized.statistics[key]
+                                        .toFixed(3)} ms
 
-                <td>
+                                </td>
 
-                  {result.original.statistics[key]
-                    .toFixed(3)} ms
+                            </tr>
 
-                </td>
+                        ))}
 
-                <td>
+                    </tbody>
 
-                  {result.optimized.statistics[key]
-                    .toFixed(3)} ms
+                </table>
 
-                </td>
+            </div>
 
-              </tr>
+            {/* Benchmark metadata */}
 
-            ))}
+            <div className="ql-opt-meta">
 
-          </tbody>
+                <span>
+                    {result.iterations} measured runs per query
+                </span>
 
-        </table>
+                <span>
+                    {result.warmupRuns} warm-up runs per query
+                </span>
 
-      </div>
+            </div>
 
-      <div className="ql-opt-meta">
+            {/* Execution plan comparison */}
 
-        <span>
-          {result.iterations} measured runs per query
-        </span>
+            <div className="ql-opt-section-header">
 
-        <span>
-          {result.warmupRuns} warm-up runs per query
-        </span>
+                <h3>Execution plan comparison</h3>
 
-      </div>
+                <div className="ql-opt-tabs">
 
-      <div className="ql-opt-section-header">
+                    <button
+                        type="button"
+                        className={
+                            plan === "original"
+                                ? "active"
+                                : ""
+                        }
+                        onClick={() => {
 
-        <h3>Execution plan comparison</h3>
+                            setPlan("original");
+                            setSelectedNodeId(null);
 
-        <div className="ql-opt-tabs">
+                        }}
+                    >
+                        Original
+                    </button>
 
-          <button
-            type="button"
-            className={
-              plan === "original" ? "active" : ""
-            }
-            onClick={() => {
+                    <button
+                        type="button"
+                        className={
+                            plan === "optimized"
+                                ? "active"
+                                : ""
+                        }
+                        onClick={() => {
 
-              setPlan("original");
-              setSelectedNodeId(null);
+                            setPlan("optimized");
+                            setSelectedNodeId(null);
 
-            }}
-          >
-            Original
-          </button>
+                        }}
+                    >
+                        Optimized
+                    </button>
 
-          <button
-            type="button"
-            className={
-              plan === "optimized" ? "active" : ""
-            }
-            onClick={() => {
+                </div>
 
-              setPlan("optimized");
-              setSelectedNodeId(null);
+            </div>
 
-            }}
-          >
-            Optimized
-          </button>
+            <div className="ql-opt-plan">
 
-        </div>
+                <PlanVisualizer
+                    key={plan}
+                    root={activePlan}
+                    bottlenecks={[]}
+                    selectedNodeId={selectedNodeId}
+                    onSelectNode={(node) => {
+                        setSelectedNodeId(node.id);
+                    }}
+                />
 
-      </div>
+            </div>
 
-      <div className="ql-opt-plan">
+            <p className="ql-opt-muted">
 
-        <PlanVisualizer
-          key={plan}
-          root={activePlan}
-          bottlenecks={[]}
-          selectedNodeId={selectedNodeId}
-          onSelectNode={(node) => {
-            setSelectedNodeId(node.id);
-          }}
-        />
+                PostgreSQL EXPLAIN ANALYZE execution times.
+                Network transfer and client rendering times
+                are not included.
 
-      </div>
+            </p>
 
-      <p className="ql-opt-muted">
-
-        PostgreSQL EXPLAIN ANALYZE execution times.
-        Network transfer and client rendering times
-        are not included.
-
-      </p>
-
-    </section>
-  );
+        </section>
+    );
 }

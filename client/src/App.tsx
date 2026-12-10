@@ -7,6 +7,8 @@ import {
 import AuthBootstrap from
     "./components/auth/AuthBootstrap";
 
+    import LandingPage from "./pages/landing/LandingPage";
+
 import ProtectedRoute from
     "./components/auth/ProtectedRoute";
 
@@ -51,6 +53,7 @@ export default function App() {
                         />
                     }
                 />
+                <Route path="/" element={<LandingPage />} />
 
                 <Route element={<ProtectedRoute />}>
                     <Route element={<WorkspaceLayout />}>

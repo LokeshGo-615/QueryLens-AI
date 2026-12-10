@@ -1,97 +1,81 @@
 
 import {
   Timer,
-  Clock,
+  Activity,
+  Layers3,
+  Rows3,
   Database,
   Gauge,
-  GitBranch,
-  Search,
-  Layers,
-  AlertTriangle,
 } from "lucide-react";
 
+import MetricCard from "../ui/MetricCard";
+
 import type {
-  QueryAnalysisResult,
+  AnalysisMetrics as Metrics,
 } from "../../types/analysis.types";
 
 interface Props {
-  analysis: QueryAnalysisResult;
+  metrics: Metrics;
 }
 
 export default function AnalysisMetrics({
-  analysis,
+  metrics,
 }: Props) {
-
-  const { metrics, bottlenecks } = analysis;
-
-  const cards = [
-    {
-      label: "Execution Time",
-      value:
-        `${metrics.executionTimeMs.toFixed(3)} ms`,
-      icon: Timer,
-    },
-    {
-      label: "Planning Time",
-      value:
-        `${metrics.planningTimeMs.toFixed(3)} ms`,
-      icon: Clock,
-    },
-    {
-      label: "Actual Rows",
-      value: metrics.actualRows.toLocaleString(),
-      icon: Database,
-    },
-    {
-      label: "Buffer Hit Ratio",
-      value:
-        metrics.bufferHitRatio === null
-          ? "N/A"
-          : `${metrics.bufferHitRatio.toFixed(2)}%`,
-      icon: Gauge,
-    },
-    {
-      label: "Plan Operations",
-      value: metrics.totalNodes,
-      icon: GitBranch,
-    },
-    {
-      label: "Sequential Scans",
-      value: metrics.sequentialScans,
-      icon: Search,
-    },
-    {
-      label: "Index Scans",
-      value: metrics.indexScans,
-      icon: Layers,
-    },
-    {
-      label: "Performance Findings",
-      value: bottlenecks.length,
-      icon: AlertTriangle,
-    },
-  ];
-
   return (
-    <div className="ql-metrics-grid">
+    <div className="ql-analysis-metrics-grid">
 
-      {cards.map((card) => {
-        const Icon = card.icon;
+      <MetricCard
+        label="Execution time"
+        value={metrics.executionTimeMs.toFixed(2)}
+        unit="ms"
+        icon={<Timer size={17} />}
+        description="Measured database execution"
+      />
 
-        return (
-          <div
-            className="ql-metric-card"
-            key={card.label}
-          >
-            <div className="ql-metric-label">
-              <span>{card.label}</span>
-              <Icon size={18} />
-            </div>
+      <MetricCard
+        label="Planning time"
+        value={metrics.planningTimeMs.toFixed(2)}
+        unit="ms"
+        icon={<Activity size={17} />}
+        description="PostgreSQL query planning"
+      />
 
-            <strong>{card.value}</strong>
-          </div>
-        );
-      })}
+      <MetricCard
+        label="Actual rows"
+        value={metrics.actualRows.toLocaleString()}
+        icon={<Rows3 size={17} />}
+        description="Rows reported by the root plan"
+      />
+
+      <MetricCard
+        label="Estimated cost"
+        value={metrics.totalCost.toFixed(2)}
+        icon={<Gauge size={17} />}
+        description="Planner cost units, not milliseconds"
+      />
+
+      <MetricCard
+        label="Plan operations"
+        value={metrics.totalNodes}
+        icon={<Layers3 size={17} />}
+        description={`${metrics.joins} join operations`}
+      />
+
+      <MetricCard
+        label="Buffer hit ratio"
+        value={
+          metrics.bufferHitRatio === null
+            ? "N/A"
+            : metrics.bufferHitRatio.toFixed(1)
+        }
+        unit={
+          metrics.bufferHitRatio === null
+            ? undefined
+            : "%"
+        }
+        icon={<Database size={17} />}
+        description="Shared buffer access ratio"
+      />
 
     </div>
   );

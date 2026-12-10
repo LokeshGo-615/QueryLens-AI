@@ -43,19 +43,17 @@ export default function OptimizationPanel({
     isPending,
     isError,
     error,
+    variables,
   } = useOptimization();
 
   const isStale = Boolean(
-
-    data && (
-
-      data.originalQuery.trim() !== query.trim() ||
-
-      data.datasetId !== datasetId
-
-    )
-
-  );
+  data &&
+  variables &&
+  (
+    variables.query.trim() !== query.trim() ||
+    variables.datasetId !== datasetId
+  )
+);
 
   const handleOptimize = () => {
 

@@ -1,228 +1,249 @@
-
 import {
-
-  ResponsiveContainer,
-
-  BarChart,
-  Bar,
-  Cell,
-
-  LineChart,
-  Line,
-
-  CartesianGrid,
-
-  XAxis,
-  YAxis,
-
-  Tooltip,
-  Legend,
-
+    ResponsiveContainer,
+    BarChart,
+    Bar,
+    Cell,
+    LineChart,
+    Line,
+    CartesianGrid,
+    XAxis,
+    YAxis,
+    Tooltip,
+    Legend,
 } from "recharts";
 
 import type {
-  BenchmarkResult,
+    BenchmarkResult,
 } from "../../types/benchmarks.types";
 
 interface Props {
-  result: BenchmarkResult;
+    result: BenchmarkResult;
 }
 
+const baselineColor = "#94a3b8";
+const optimizedColor = "#6366f1";
+
 const tooltipStyle = {
-  backgroundColor: "#18181b",
-  border: "1px solid #3f3f46",
-  borderRadius: "8px",
-  color: "#fafafa",
-  fontSize: "12px",
+    background: "var(--surface-raised)",
+    border: "1px solid var(--border)",
+    borderRadius: 9,
+    color: "var(--foreground)",
+    fontSize: 12,
+};
+
+const axisTickStyle = {
+    fill: "var(--muted-foreground)",
+    fontSize: 11,
+};
+
+const tooltipTextStyle = {
+    color: "var(--foreground)",
 };
 
 export default function BenchmarkCharts({
-  result,
+    result,
 }: Props) {
 
-  const medianData = [
+    const medianData = [
+        {
+            name: "Baseline",
+            executionTime:
+                result.baseline.statistics.median,
+            color: baselineColor,
+        },
+        {
+            name: "Optimized",
+            executionTime:
+                result.optimized.statistics.median,
+            color: optimizedColor,
+        },
+    ];
 
-    {
-      name: "Baseline",
-      executionTime:
-        result.baseline.statistics.median,
-      color: "#818cf8",
-    },
-
-    {
-      name: "Optimized",
-      executionTime:
-        result.optimized.statistics.median,
-      color: "#22c55e",
-    },
-
-  ];
-
-  const optimizedRuns = new Map(
-
-    result.optimized.runs.map(
-      run => [
-        run.runNumber,
-        run.executionTimeMs,
-      ]
-    )
-
-  );
-
-  const runData =
-    result.baseline.runs.map(
-      run => ({
-
-        run: `Run ${run.runNumber}`,
-
-        baseline: run.executionTimeMs,
-
-        optimized:
-          optimizedRuns.get(run.runNumber)
-          ?? null,
-
-      })
+    const optimizedRuns = new Map(
+        result.optimized.runs.map(
+            run => [
+                run.runNumber,
+                run.executionTimeMs,
+            ]
+        )
     );
 
-  return (
+    const runData =
+        result.baseline.runs.map(
+            run => ({
+                run: `Run ${run.runNumber}`,
 
-    <div className="ql-benchmark-charts">
+                baseline: run.executionTimeMs,
 
-      <div className="ql-benchmark-chart">
+                optimized:
+                    optimizedRuns.get(run.runNumber)
+                    ?? null,
+            })
+        );
 
-        <h3>Median Execution Time</h3>
+    return (
 
-        <p>
-          Lower execution time is better.
-        </p>
+        <div className="ql-benchmark-charts">
 
-        <ResponsiveContainer
-          width="100%"
-          height={260}
-        >
+            {/* Median execution time */}
 
-          <BarChart data={medianData}>
+            <div className="ql-benchmark-chart">
 
-            <CartesianGrid
-              stroke="#27272a"
-              strokeDasharray="3 3"
-              vertical={false}
-            />
+                <h3>Median Execution Time</h3>
 
-            <XAxis
-              dataKey="name"
-              stroke="#a1a1aa"
-              fontSize={12}
-              tickLine={false}
-            />
+                <p>
+                    Lower execution time is better.
+                </p>
 
-            <YAxis
-              stroke="#a1a1aa"
-              fontSize={11}
-              tickLine={false}
-              domain={[0, "auto"]}
-              unit=" ms"
-              width={70}
-            />
+                <ResponsiveContainer
+                    width="100%"
+                    height={260}
+                >
 
-            <Tooltip
-              contentStyle={tooltipStyle}
-              cursor={{
-                fill: "#ffffff08",
-              }}
-            />
+                    <BarChart data={medianData}>
 
-            <Bar
-              dataKey="executionTime"
-              name="Execution time (ms)"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={80}
-            >
+                        <CartesianGrid
+                            stroke="var(--border)"
+                            strokeDasharray="4 4"
+                            vertical={false}
+                        />
 
-              {medianData.map((entry) => (
+                        <XAxis
+                            dataKey="name"
+                            tick={axisTickStyle}
+                            axisLine={false}
+                            tickLine={false}
+                        />
 
-                <Cell
-                  key={entry.name}
-                  fill={entry.color}
-                />
+                        <YAxis
+                            tick={axisTickStyle}
+                            axisLine={false}
+                            tickLine={false}
+                            domain={[0, "auto"]}
+                            unit=" ms"
+                            width={70}
+                        />
 
-              ))}
+                        <Tooltip
+                            contentStyle={tooltipStyle}
+                            labelStyle={tooltipTextStyle}
+                            itemStyle={tooltipTextStyle}
+                            cursor={{
+                                fill: "var(--border)",
+                                fillOpacity: 0.2,
+                            }}
+                        />
 
-            </Bar>
+                        <Bar
+                            dataKey="executionTime"
+                            name="Execution time (ms)"
+                            radius={[6, 6, 0, 0]}
+                            maxBarSize={80}
+                        >
 
-          </BarChart>
+                            {medianData.map((entry) => (
 
-        </ResponsiveContainer>
+                                <Cell
+                                    key={entry.name}
+                                    fill={entry.color}
+                                />
 
-      </div>
+                            ))}
 
-      <div className="ql-benchmark-chart">
+                        </Bar>
 
-        <h3>Execution Runs</h3>
+                    </BarChart>
 
-        <p>
-          Performance consistency across
-          measured executions.
-        </p>
+                </ResponsiveContainer>
 
-        <ResponsiveContainer
-          width="100%"
-          height={260}
-        >
+            </div>
 
-          <LineChart data={runData}>
+            {/* Execution runs */}
 
-            <CartesianGrid
-              stroke="#27272a"
-              strokeDasharray="3 3"
-            />
+            <div className="ql-benchmark-chart">
 
-            <XAxis
-              dataKey="run"
-              stroke="#a1a1aa"
-              fontSize={11}
-              tickLine={false}
-            />
+                <h3>Execution Runs</h3>
 
-            <YAxis
-              stroke="#a1a1aa"
-              fontSize={11}
-              domain={[0, "auto"]}
-              unit=" ms"
-              width={70}
-            />
+                <p>
+                    Performance consistency across
+                    measured executions.
+                </p>
 
-            <Tooltip
-              contentStyle={tooltipStyle}
-            />
+                <ResponsiveContainer
+                    width="100%"
+                    height={260}
+                >
 
-            <Legend />
+                    <LineChart data={runData}>
 
-            <Line
-              type="linear"
-              dataKey="baseline"
-              name="Baseline (ms)"
-              stroke="#818cf8"
-              strokeWidth={2.5}
-              dot={{ r: 4 }}
-            />
+                        <CartesianGrid
+                            stroke="var(--border)"
+                            strokeDasharray="4 4"
+                            vertical={false}
+                        />
 
-            <Line
-              type="linear"
-              dataKey="optimized"
-              name="Optimized (ms)"
-              stroke="#22c55e"
-              strokeWidth={2.5}
-              dot={{ r: 4 }}
-            />
+                        <XAxis
+                            dataKey="run"
+                            tick={axisTickStyle}
+                            axisLine={false}
+                            tickLine={false}
+                        />
 
-          </LineChart>
+                        <YAxis
+                            tick={axisTickStyle}
+                            axisLine={false}
+                            tickLine={false}
+                            domain={[0, "auto"]}
+                            unit=" ms"
+                            width={70}
+                        />
 
-        </ResponsiveContainer>
+                        <Tooltip
+                            contentStyle={tooltipStyle}
+                            labelStyle={tooltipTextStyle}
+                            itemStyle={tooltipTextStyle}
+                            cursor={{
+                                stroke: "var(--border-strong)",
+                            }}
+                        />
 
-      </div>
+                        <Legend
+                            formatter={(value) => (
+                                <span
+                                    style={{
+                                        color: "var(--muted-foreground)",
+                                        fontSize: 12,
+                                    }}
+                                >
+                                    {value}
+                                </span>
+                            )}
+                        />
 
-    </div>
+                        <Line
+                            type="linear"
+                            dataKey="baseline"
+                            name="Baseline (ms)"
+                            stroke={baselineColor}
+                            strokeWidth={2.5}
+                            dot={{ r: 4 }}
+                        />
 
-  );
+                        <Line
+                            type="linear"
+                            dataKey="optimized"
+                            name="Optimized (ms)"
+                            stroke={optimizedColor}
+                            strokeWidth={2.5}
+                            dot={{ r: 4 }}
+                        />
+
+                    </LineChart>
+
+                </ResponsiveContainer>
+
+            </div>
+
+        </div>
+    );
 }
