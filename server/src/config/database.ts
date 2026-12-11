@@ -2,74 +2,80 @@
 import { Pool } from "pg";
 import { env } from "./env.js";
 
-export const appPool = new Pool({
+const commonConfig = {
   host: env.DB_HOST,
   port: env.DB_PORT,
+
+  ssl: env.DB_SSL
+    ? { rejectUnauthorized: true }
+    : false,
+
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 15000,
+
+  keepAlive: true,
+};
+
+export const appPool = new Pool({
+  ...commonConfig,
+
   database: env.APP_DB_NAME,
   user: env.APP_DB_USER,
   password: env.APP_DB_PASSWORD,
 
   max: 5,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+
+  application_name: "querylens-app",
 });
 
 export const labPool = new Pool({
-  host: env.DB_HOST,
-  port: env.DB_PORT,
+  ...commonConfig,
+
   database: env.LAB_DB_NAME,
   user: env.LAB_DB_USER,
   password: env.LAB_DB_PASSWORD,
 
   max: 5,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+
   statement_timeout: 5000,
+
+  application_name: "querylens-lab",
 });
 
-
 export const benchmarkPool = new Pool({
-
-  host: env.DB_HOST,
-
-  port: env.DB_PORT,
+  ...commonConfig,
 
   database: env.BENCHMARK_DB_NAME,
-
   user: env.BENCHMARK_DB_USER,
-
   password: env.BENCHMARK_DB_PASSWORD,
 
   max: 1,
 
-  idleTimeoutMillis: 30000,
-
-  connectionTimeoutMillis: 5000,
-
   statement_timeout: 10000,
 
   application_name: "querylens-benchmark",
-
 });
-
-benchmarkPool.on("error", (error) => {
-
-  console.error(
-    "Unexpected benchmark database error:",
-    error
-  );
-
-});
-
 
 appPool.on("error", (error) => {
-  console.error("Application database pool error:", error);
+  console.error(
+    "Application database pool error:",
+    error
+  );
 });
 
 labPool.on("error", (error) => {
-  console.error("Lab database pool error:", error);
+  console.error(
+    "Lab database pool error:",
+    error
+  );
 });
 
+benchmarkPool.on("error", (error) => {
+  console.error(
+    "Benchmark database pool error:",
+    error
+  );
+});
 
 export const connectDatabases =
   async (): Promise<void> => {
@@ -97,13 +103,9 @@ export const disconnectDatabases =
   async (): Promise<void> => {
 
     await Promise.all([
-
       appPool.end(),
-
       labPool.end(),
-
       benchmarkPool.end(),
-
     ]);
 
     console.log(

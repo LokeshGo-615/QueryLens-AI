@@ -1,3 +1,4 @@
+
 import {
     Routes,
     Route,
@@ -7,7 +8,8 @@ import {
 import AuthBootstrap from
     "./components/auth/AuthBootstrap";
 
-    import LandingPage from "./pages/landing/LandingPage";
+import LandingPage from
+    "./pages/landing/LandingPage";
 
 import ProtectedRoute from
     "./components/auth/ProtectedRoute";
@@ -30,10 +32,21 @@ import SavedQueriesPage from
 import SessionsPage from
     "./pages/sessions/SessionsPage";
 
+import SchemaPage from
+    "./pages/workspace/SchemaPage";
+
 export default function App() {
     return (
         <AuthBootstrap>
             <Routes>
+
+                {/* Public Routes */}
+
+                <Route
+                    path="/"
+                    element={<LandingPage />}
+                />
+
                 <Route
                     path="/login"
                     element={
@@ -53,13 +66,31 @@ export default function App() {
                         />
                     }
                 />
-                <Route path="/" element={<LandingPage />} />
+
+                {/* Protected Routes */}
 
                 <Route element={<ProtectedRoute />}>
+
                     <Route element={<WorkspaceLayout />}>
+
+                        <Route
+                            path="/workspace"
+                            element={
+                                <Navigate
+                                    to="/playground"
+                                    replace
+                                />
+                            }
+                        />
+
                         <Route
                             path="/playground"
                             element={<Playground />}
+                        />
+
+                        <Route
+                            path="/schema"
+                            element={<SchemaPage />}
                         />
 
                         <Route
@@ -76,28 +107,23 @@ export default function App() {
                             path="/sessions"
                             element={<SessionsPage />}
                         />
+
                     </Route>
+
                 </Route>
 
-                <Route
-                    path="/"
-                    element={
-                        <Navigate
-                            to="/playground"
-                            replace
-                        />
-                    }
-                />
+                {/* Fallback Route */}
 
                 <Route
                     path="*"
                     element={
                         <Navigate
-                            to="/playground"
+                            to="/"
                             replace
                         />
                     }
                 />
+
             </Routes>
         </AuthBootstrap>
     );

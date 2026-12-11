@@ -29,3 +29,10 @@ Thumbs.db
 # IDE
 .idea/
 .vscode/
+
+database-backups/
+*.dump
+*.backup
+.env
+.env.*
+!.env.example

@@ -11,7 +11,7 @@ const startServer = async (): Promise<void> => {
   try {
     await connectDatabases();
 
-    const server = app.listen(env.PORT, () => {
+    const server = app.listen(env.PORT, "0.0.0.0", () => {
       console.log("-----------------------------------");
       console.log("QueryLens API Server");
       console.log(`Environment: ${env.NODE_ENV}`);
