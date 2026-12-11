@@ -15,12 +15,6 @@ import {
   Link2,
 } from "lucide-react";
 
-interface Column {
-  name: string;
-  dataType: string;
-  isPrimaryKey: boolean;
-  nullable?: boolean;
-}
 
 
 interface Props {
