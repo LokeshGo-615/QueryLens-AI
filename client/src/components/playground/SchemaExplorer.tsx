@@ -22,20 +22,6 @@ interface Column {
   nullable?: boolean;
 }
 
-interface Table {
-  name: string;
-  estimatedRows: number;
-  columns: Column[];
-  foreignKeys?: {
-    column: string;
-    referencedTable: string;
-    referencedColumn: string;
-  }[];
-  indexes?: {
-    name: string;
-    definition: string;
-  }[];
-}
 
 interface Props {
     tables: DatasetTable[];
